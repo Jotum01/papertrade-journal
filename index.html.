@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PaperTrade Journal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b1120;
+      color: #e5e7eb;
+      padding: 24px;
+    }
+
+    .container { max-width: 1050px; margin: auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    h1 { font-size: 26px; color: #fff; }
+    .subtitle { color: #94a3b8; margin-top: 7px; }
+
+    .tag {
+      background: #173b32;
+      color: #6ee7b7;
+      padding: 8px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .card, .panel {
+      background: #151f31;
+      border: 1px solid #263449;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card p { color: #94a3b8; font-size: 13px; }
+    .card h2 { margin-top: 12px; font-size: 26px; }
+
+    .green { color: #34d399; }
+    .red { color: #fb7185; }
+
+    .panel { margin-bottom: 22px; }
+
+    h3 { margin-bottom: 18px; color: #fff; }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 7px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      background: #0b1120;
+      border: 1px solid #34445c;
+      color: white;
+      border-radius: 7px;
+      outline: none;
+    }
+
+    button {
+      padding: 12px 18px;
+      background: #3b82f6;
+      border: none;
+      border-radius: 7px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: #2563eb; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 550px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 14px 10px;
+      text-align: left;
+      border-bottom: 1px solid #263449;
+    }
+
+    th { color: #94a3b8; }
+
+    .delete {
+      background: #7f1d1d;
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+
+    .empty {
+      color: #94a3b8;
+      text-align: center;
+      padding: 25px;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 25px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>PaperTrade Journal</h1>
+      <p class="subtitle">Track. Analyse. Improve.</p>
+    </div>
+    <span class="tag">PAPER TRADING</span>
+  </header>
+
+  <section class="stats">
+    <div class="card">
+      <p>Total Trades</p>
+      <h2 id="total">0</h2>
+    </div>
+    <div class="card">
+      <p>Win Rate</p>
+      <h2 class="green" id="winrate">0%</h2>
+    </div>
+    <div class="card">
+      <p>Winning Trades</p>
+      <h2 class="green" id="wins">0</h2>
+    </div>
+    <div class="card">
+      <p>Losing Trades</p>
+      <h2 class="red" id="losses">0</h2>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Log a New Trade</h3>
+
+    <form id="tradeForm">
+      <div>
+        <label>Trading Pair</label>
+        <input id="pair" placeholder="e.g. XAUUSD" required>
+      </div>
+
+      <div>
+        <label>Direction</label>
+        <select id="direction">
+          <option>Buy</option>
+          <option>Sell</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Entry Price</label>
+        <input id="entry" type="number" step="any" min="0" required>
+      </div>
+
+      <div>
+        <label>Exit Price</label>
+        <input id="exit" type="number" step="any" min="0" required>
+      </div>
+
+      <div>
+        <label>Risk-to-Reward</label>
+        <select id="rr">
+          <option>1:1</option>
+          <option>1:1.5</option>
+          <option>1:2</option>
+          <option>1:2.5</option>
+          <option>1:3</option>
+          <option>1:4</option>
+          <option>1:5</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Result</label>
+        <select id="result">
+          <option>Win</option>
+          <option>Loss</option>
+          <option>Break-even</option>
+        </select>
+      </div>
+
+      <div style="align-self:end">
+        <button type="submit">Add Trade</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h3>Trade History</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pair</th>
+            <th>Direction</th>
+            <th>Entry</th>
+            <th>Exit</th>
+            <th>R:R</th>
+            <th>Result</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="empty">No trades recorded yet. Add your first trade.</p>
+  </section>
+
+  <footer>
+    PaperTrade Journal · Built for learning and simulated trading.
+  </footer>
+
+</div>
+
+<script>
+  let trades = JSON.parse(
+    localStorage.getItem("paperTrades") || "[]"
+  );
+
+  const form = document.getElementById("tradeForm");
+
+  function save() {
+    localStorage.setItem("paperTrades", JSON.stringify(trades));
+  }
+
+  function render() {
+    const total = trades.length;
+    const wins = trades.filter(t => t.result === "Win").length;
+    const losses = trades.filter(t => t.result === "Loss").length;
+    const rate = total ? (wins / total * 100).toFixed(1) : 0;
+
+    document.getElementById("total").textContent = total;
+    document.getElementById("wins").textContent = wins;
+    document.getElementById("losses").textContent = losses;
+    document.getElementById("winrate").textContent = rate + "%";
+
+    const history = document.getElementById("history");
+    const empty = document.getElementById("empty");
+
+    history.innerHTML = "";
+    empty.style.display = total ? "none" : "block";
+
+    trades.forEach((trade, index) => {
+      const row = document.createElement("tr");
+
+      [
+        trade.pair,
+        trade.direction,
+        trade.entry,
+        trade.exit,
+        trade.rr,
+        trade.result
+      ].forEach((value, i) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+
+        if (i === 5) {
+          cell.className = value === "Win" ? "green" :
+            value === "Loss" ? "red" : "";
+        }
+
+        row.appendChild(cell);
+      });
+
+      const action = document.createElement("td");
+      const remove = document.createElement("button");
+      remove.textContent = "Delete";
+      remove.className = "delete";
+
+      remove.addEventListener("click", () => {
+        trades.splice(index, 1);
+        save();
+        render();
+      });
+
+      action.appendChild(remove);
+      row.appendChild(action);
+      history.appendChild(row);
+    });
+  }
+
+  form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const entry = Number(document.getElementById("entry").value);
+    const exit = Number(document.getElementById("exit").value);
+
+    if (entry <= 0 || exit <= 0) {
+      alert("Please enter valid prices.");
+      return;
+    }
+
+    trades.unshift({
+      pair: document.getElementById("pair").value.trim().toUpperCase(),
+      direction: document.getElementById("direction").value,
+      entry,
+      exit,
+      rr: document.getElementById("rr").value,
+      result: document.getElementById("result").value
+    });
+
+    save();
+    render();
+    form.reset();
+  });
+
+  render();
+</script>
+</body>
+</html>
